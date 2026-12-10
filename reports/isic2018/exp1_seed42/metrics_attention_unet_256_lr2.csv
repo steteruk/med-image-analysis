@@ -1,0 +1,2 @@
+model,tag,val_dice,val_iou,val_loss,train_dice,best_epoch,epochs_run,minutes,params_m,lr,bs,size
+attention_unet,_lr2,0.8506357896603778,0.763846224561755,0.17608877051152422,0.8224874964101913,17,20,20.5,31.4,0.0002,8,256
