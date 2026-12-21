@@ -225,3 +225,18 @@ __marimo__/
 
 
 data/
+logs/
+
+# --- сырые данные и тяжёлые артефакты экспериментов ---
+isic-2024-challenge/
+isic-2024-challenge.zip
+models/
+reports/**/runs/
+reports/isic2024/exp0_*/
+reports/isic2024/exp1_*/
+reports/**/oof_*.csv
+reports/**/confirm_oof_*.csv
+reports/**/test_*.csv
+!reports/**/test_metrics.csv
+!reports/**/test_access.log
+notebooks/**/_archive_*/
