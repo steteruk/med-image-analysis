@@ -1,0 +1,15 @@
+{
+ "features": "rel_extra",
+ "neg_frac": 0.3,
+ "params": {
+  "n_estimators": 800,
+  "learning_rate": 0.01655817725020931,
+  "num_leaves": 31,
+  "min_child_samples": 200,
+  "subsample": 0.6978227923332833,
+  "colsample_bytree": 0.3499962103263246,
+  "reg_lambda": 7.474817844765328,
+  "reg_alpha": 0.1
+ },
+ "pauc_4seeds": 0.16168225426473962
+}

@@ -224,13 +224,13 @@ __marimo__/
 .vscode/
 
 
-/data/
-/logs/
+data/
+logs/
 
 # --- сырые данные и тяжёлые артефакты экспериментов ---
 isic-2024-challenge/
 isic-2024-challenge.zip
-/models/
+models/
 reports/**/runs/
 reports/isic2024/exp0_*/
 reports/isic2024/exp1_*/
