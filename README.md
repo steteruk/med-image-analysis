@@ -70,9 +70,17 @@ logs/isic2024/<эксперимент>/      # логи (в git не попад�
 - [ ] Обучение базовых ML-моделей (Baseline) на извлеченных признаках.
 - [ ] Подбор гиперпараметров, проведение экспериментов и оценка первых результатов.
 
-#### 🌐 Чекпойнт 4. ML-сервис *(Ориентировочный дедлайн: 15 декабря 23:59)*
-- [ ] Реализация полноценного веб-сервиса на базе **FastAPI** (в рамках дисциплины «Инструменты разработки»).
-- [ ] Создание эндпоинта для приема изображений, выполнения инференса обученной модели и выдачи прогноза.
+#### 🌐 Чекпойнт 4. ML-сервис *(Дедлайн: 15 декабря 23:59)*
+- [x] Реализация полноценного веб-сервиса на базе **FastAPI** (в рамках дисциплины «Инструменты разработки» PRO).
+- [x] Создание эндпоинта `POST /forward` для приема изображений (multipart/form-data), выполнения инференса обученной модели и выдачи прогноза с расчётом confidence.
+- [x] Слоистая архитектура: routes + schemas, service, auth + security, db + models.
+- [x] База данных: PostgreSQL 16 + volume, SQLAlchemy 2.0 ORM с MetaData naming_convention, таблицы `users` и `prediction_logs`.
+- [x] Воспроизводимые миграции схемы через Alembic (`alembic upgrade head`).
+- [x] Авторизация и безопасность: выдача и проверка PyJWT (HS256) и хеширование паролей Argon2id (`Depends(get_current_user)`, `Depends(require_role)`).
+- [x] Статистика и мониторинг: `GET /stats` с квантилями времени ответа (p50, p95, p99) и защищённый `DELETE /history`.
+- [x] Dockerfile (непривилегированный `USER appuser`) + `compose.yaml` (сеть `backend`, запуск одной командой: `db` -> `migrate` -> `api`).
+- [x] Конфигурация через `pydantic-settings` и шаблон `.env.example`.
+- [x] Инженерная оснастка: `pyproject.toml`, чистый проход `ruff` и `mypy`, тесты на `pytest` и `TestClient`.
 
 #### 🛡️ Промежуточная защита проекта *(Ориентировочные даты: 10–15 января)*
 - [ ] Подготовка презентации о проделанной за 1-й семестр работе.
@@ -91,6 +99,129 @@ logs/isic2024/<эксперимент>/      # логи (в git не попад�
 - [ ] Настройка **MLflow** для строгого логирования и обеспечения воспроизводимости экспериментов.
 - [ ] Переобучение и сохранение артефактов лучшей финальной модели.
 - [ ] Глубокий анализ ошибок (error analysis) и тестирование модели на устойчивость.
+
+---
+
+## 🚀 Сервис на FastAPI (Чекпойнт 4)
+
+Веб-сервис классификации патологий кожи (ISIC) реализован согласно эталонной слоистой архитектуре:
+
+```
+├── app/
+│   ├── routes/     # Эндпоинты FastAPI (GET /info, /health, /stats, POST /forward, DELETE /history, /auth)
+│   ├── schemas/    # Строго типизированные схемы Pydantic v2
+│   ├── service.py  # ML-инференс, расчет confidence, квантили p50, p95, p99
+│   ├── auth/       # Безопасность: PyJWT (HS256) + Argon2id, Depends(get_current_user), Depends(require_role)
+│   ├── db/         # SQLAlchemy 2.0 ORM, Depends(get_db), MetaData naming_convention (users, prediction_logs)
+│   ├── config.py   # Конфигурация pydantic-settings
+│   └── main.py     # FastAPI приложение и lifespan
+├── alembic/        # Воспроизводимые миграции схемы БД
+├── Dockerfile      # Контейнер сервиса от непривилегированного пользователя USER appuser (порт 8000)
+├── compose.yaml    # Запуск одной командой (db -> migrate -> api в сети backend)
+└── .env.example    # Шаблон переменных окружения
+```
+
+### 1. Быстрый запуск сервиса (Docker Compose)
+
+Запуск базы данных PostgreSQL 16, контейнера миграций Alembic и контейнера API одной командой:
+
+```bash
+docker compose up --build
+```
+
+Сервис доступен по адресу: `http://localhost:8000`.
+
+### 2. Документация API (Swagger UI)
+
+Интерактивная документация доступна в браузере:
+* **Swagger UI:** [http://localhost:8000/docs](http://localhost:8000/docs)
+* **ReDoc:** [http://localhost:8000/redoc](http://localhost:8000/redoc)
+
+### 3. Примеры запросов через curl
+
+#### Проверка информации о сервисе (GET /info)
+```bash
+curl -X GET http://localhost:8000/info
+```
+
+#### Проверка готовности сервиса (GET /health)
+```bash
+curl -X GET http://localhost:8000/health
+```
+
+#### Авторизация и получение токета JWT (POST /auth/token)
+В сервис предустановлен пользователь-администратор по умолчанию (`admin` / `admin12345`):
+```bash
+curl -X POST http://localhost:8000/auth/token \
+  -H "Content-Type: application/json" \
+  -d '{"username": "admin", "password": "admin12345"}'
+```
+Ответ:
+```json
+{"access_token": "<YOUR_TOKEN>", "token_type": "bearer"}
+```
+
+#### Инференс модели по изображению (POST /forward)
+Передача снимка родинки (JPEG/PNG) через `multipart/form-data`:
+```bash
+curl -X POST http://localhost:8000/forward \
+  -F "file=@tests/sample_lesion.jpg"
+```
+Ответ:
+```json
+{
+  "id": 1,
+  "input_filename": "sample_lesion.jpg",
+  "predicted_class": "benign",
+  "confidence": 0.8842,
+  "latency_ms": 14.52,
+  "status": "success",
+  "created_at": "2026-12-23T20:00:00Z"
+}
+```
+
+#### Просмотр истории предсказаний (GET /history)
+```bash
+curl -X GET "http://localhost:8000/history?limit=10&offset=0"
+```
+
+#### Статистика вызовов и квантили задержки p50, p95, p99 (GET /stats)
+```bash
+curl -X GET http://localhost:8000/stats
+```
+Ответ:
+```json
+{
+  "total_requests": 42,
+  "successful_predictions": 42,
+  "failed_requests": 0,
+  "error_rate": 0.0,
+  "latency_quantiles": {
+    "p50_ms": 14.2,
+    "p95_ms": 28.6,
+    "p99_ms": 35.1
+  }
+}
+```
+
+#### Очистка истории (DELETE /history) — защищено JWT (Admin only)
+```bash
+curl -X DELETE http://localhost:8000/history \
+  -H "Authorization: Bearer <YOUR_ACCESS_TOKEN>"
+```
+
+### 4. Локальный запуск и тесты
+
+```bash
+# Запуск тестов TestClient и pytest
+uv run pytest tests/test_api.py -v
+
+# Проверка линтером ruff
+uv run ruff check .
+
+# Проверка типов mypy
+uv run mypy app/ tests/test_api.py
+```
 
 ---
 
