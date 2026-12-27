@@ -20,7 +20,8 @@ def pauc_above_tpr(y_true, y_score, min_tpr: float = 0.80) -> float:
     tpr_at_max = np.interp(max_fpr, fpr[stop - 1 : stop + 1], tpr[stop - 1 : stop + 1])
     fpr = np.append(fpr[:stop], max_fpr)
     tpr = np.append(tpr[:stop], tpr_at_max)
-    return float(np.trapezoid(tpr, fpr))
+    trapz_fn = getattr(np, "trapezoid", getattr(np, "trapz", None))
+    return float(trapz_fn(tpr, fpr))
 
 
 def pr_auc(y_true, y_score) -> float:

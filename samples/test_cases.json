@@ -1,0 +1,58 @@
+[
+  {
+    "id": "ISIC_TEST_001",
+    "filename": "isic_test_01_benign_nevus.jpg",
+    "ground_truth": "benign",
+    "diagnosis": "Benign Melanocytic Nevus (Доброкачественный невус)",
+    "metadata": {
+      "age_approx": 35,
+      "sex": "female",
+      "anatom_site_general": "lower extremity",
+      "clin_size_long_diam_mm": 4.2,
+      "tbp_lv_location": "left lower leg"
+    },
+    "description": "Молодая пациентка 35 лет. Небольшое симметричное овальное пигментное образование 4.2 мм на голени. Ровный контур, однородная пигментация."
+  },
+  {
+    "id": "ISIC_TEST_002",
+    "filename": "isic_test_02_melanoma.jpg",
+    "ground_truth": "malignant",
+    "diagnosis": "Malignant Melanoma (Злокачественная меланома)",
+    "metadata": {
+      "age_approx": 65,
+      "sex": "male",
+      "anatom_site_general": "posterior torso",
+      "clin_size_long_diam_mm": 9.5,
+      "tbp_lv_location": "upper back"
+    },
+    "description": "Пациент 65 лет. Асимметричное темное образование диаметром 9.5 мм на верхней части спины. Неровные зубчатые края, выраженная вариация цвета (от темно-коричневого до черного)."
+  },
+  {
+    "id": "ISIC_TEST_003",
+    "filename": "isic_test_03_dysplastic_nevus.jpg",
+    "ground_truth": "benign",
+    "diagnosis": "Dysplastic Atypical Nevus (Диспластический невус)",
+    "metadata": {
+      "age_approx": 45,
+      "sex": "female",
+      "anatom_site_general": "anterior torso",
+      "clin_size_long_diam_mm": 6.0,
+      "tbp_lv_location": "abdomen"
+    },
+    "description": "Пациентка 45 лет. Умеренно атипичный пограничный невус 6.0 мм на животе. Требует дерматоскопического контроля контура."
+  },
+  {
+    "id": "ISIC_TEST_004",
+    "filename": "isic_test_04_basal_cell_carcinoma.jpg",
+    "ground_truth": "malignant",
+    "diagnosis": "Basal Cell Carcinoma (Базальноклеточная карцинома)",
+    "metadata": {
+      "age_approx": 72,
+      "sex": "male",
+      "anatom_site_general": "head/neck",
+      "clin_size_long_diam_mm": 7.8,
+      "tbp_lv_location": "left cheek"
+    },
+    "description": "Пожилой пациент 72 года. Полупрозрачное узелковое образование 7.8 мм в области щеки с древовидными телеангиэктазиями (сосудистым рисунком)."
+  }
+]
