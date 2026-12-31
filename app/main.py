@@ -1,3 +1,4 @@
+import logging
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -6,13 +7,16 @@ from fastapi import FastAPI
 from fastapi.responses import FileResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import select
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.auth.security import hash_password
 from app.config import settings
 from app.db.models import User
-from app.db.session import Base, SessionLocal, engine
+from app.db.session import SessionLocal
 from app.routes import auth_router, forward_router, history_router, info_router, stats_router
+
+logger = logging.getLogger(__name__)
 
 
 def seed_default_admin(session_factory: Callable[[], Session] = SessionLocal) -> None:
@@ -31,18 +35,17 @@ def seed_default_admin(session_factory: Callable[[], Session] = SessionLocal) ->
                 )
                 db.add(admin_user)
                 db.commit()
-    except Exception:
-        pass
+    except SQLAlchemyError as exc:
+        logger.warning("Skipping default admin seeding: %s", exc)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    """Application lifespan context manager for startup and shutdown events."""
-    try:
-        Base.metadata.create_all(bind=engine)
-        seed_default_admin()
-    except Exception:
-        pass
+    """Application lifespan context manager for startup and shutdown events.
+
+    Database schema migrations are managed exclusively via Alembic (`alembic upgrade head`).
+    """
+    seed_default_admin()
     yield
 
 

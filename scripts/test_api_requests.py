@@ -1,6 +1,7 @@
 """Скрипт демонстрации и тестирования всех эндпоинтов API с подготовленными примерами данных."""
 
 import json
+import os
 from pathlib import Path
 import httpx
 
@@ -27,9 +28,13 @@ def run_api_demo() -> None:
     print(f"Status: {resp.status_code}")
     print(json.dumps(resp.json(), indent=2, ensure_ascii=False))
 
-    # 3. POST /auth/token (Получение токета администратора)
+    # 3. POST /auth/token (Получение токена администратора)
     print_step("3. POST /auth/token (Авторизация по паролю Argon2id -> JWT Bearer)")
-    login_data = {"username": "admin", "password": "admin12345"}
+    admin_username = os.getenv("DEFAULT_ADMIN_USERNAME", "admin")
+    admin_password = os.getenv("DEFAULT_ADMIN_PASSWORD")
+    if not admin_password:
+        raise RuntimeError("Set DEFAULT_ADMIN_PASSWORD environment variable before running this script.")
+    login_data = {"username": admin_username, "password": admin_password}
     resp = client.post("/auth/token", json=login_data)
     print(f"Status: {resp.status_code}")
     token = resp.json()["access_token"]

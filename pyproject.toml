@@ -76,7 +76,14 @@ dev = [
 [tool.ruff]
 line-length = 120
 target-version = "py312"
-include = ["app/**/*.py", "tests/test_api.py", "alembic/**/*.py"]
+include = [
+    "app/**/*.py",
+    "tests/test_api.py",
+    "tests/conftest.py",
+    "alembic/**/*.py",
+    "src/yp_med_image_analysis/export.py",
+    "scripts/export_onnx.py",
+]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B"]

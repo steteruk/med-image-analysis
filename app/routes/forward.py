@@ -4,6 +4,7 @@ from typing import Any
 import jwt
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -162,7 +163,13 @@ async def forward(
 
     metadata_obj: LesionMetadata | None = None
     if raw_meta:
-        metadata_obj = LesionMetadata.model_validate(raw_meta)
+        try:
+            metadata_obj = LesionMetadata.model_validate(raw_meta)
+        except ValidationError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                detail=json.loads(exc.json(include_url=False)),
+            ) from exc
 
     results: list[PredictionResponse] = []
 
@@ -184,14 +191,7 @@ async def forward(
                 lesion_detected,
                 lesion_area_pct,
                 annotated_b64,
-            ) = ml_service.predict_full(
-                image_bytes,
-                age_approx=raw_meta.get("age_approx"),
-                sex=raw_meta.get("sex"),
-                anatom_site_general=raw_meta.get("anatom_site_general"),
-                clin_size_long_diam_mm=raw_meta.get("clin_size_long_diam_mm"),
-                raw_metadata=raw_meta,
-            )
+            ) = ml_service.predict_full(image_bytes)
         except ValueError as exc:
             # Record failed inference log for auditing
             error_log = PredictionLog(

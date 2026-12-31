@@ -1,5 +1,6 @@
 from datetime import datetime, timezone
 
+import onnxruntime as ort
 from fastapi import APIRouter, Depends, status
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
@@ -25,9 +26,12 @@ def get_info() -> InfoResponse:
         title=settings.PROJECT_NAME,
         description=settings.PROJECT_DESCRIPTION,
         version=settings.VERSION,
-        model_name="ISIC 2024 (Classification) + ISIC 2018 (Segmentation & Boundary)",
-        framework="ONNX Runtime 1.23+ (CPUExecutionProvider)",
-        pipeline="Hybrid ISIC 2024 binary malignancy classification + ISIC 2018 U-Net lesion contouring",
+        model_name=settings.MODEL_NAME,
+        framework=f"ONNX Runtime {ort.__version__} (CPUExecutionProvider)",
+        pipeline=(
+            "ISIC 2024 swin_t_224_lr05 (fold 0, exp2_seed7) binary classification + "
+            "ISIC 2018 unet_256_ep40 (exp1_seed42) U-Net lesion segmentation"
+        ),
         supported_classes=CLASSES,
         docs_url="/docs",
     )

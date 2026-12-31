@@ -14,74 +14,8 @@ from app.onnx_engine import ONNXMedInferenceEngine
 CLASSES = ["benign", "malignant"]
 
 
-def compute_metadata_risk_shift(
-    age: int | None = None,
-    sex: str | None = None,
-    site: str | None = None,
-    diam_mm: float | None = None,
-    raw_metadata: dict[str, Any] | None = None,
-) -> float:
-    """Calculate Bayesian log-odds shift from ISIC 2024 tabular metadata (clinical and raw TBP features)."""
-    raw = raw_metadata or {}
-    shift = 0.0
-
-    # Diameter
-    d = diam_mm if diam_mm is not None else raw.get("clin_size_long_diam_mm")
-    if d is not None:
-        if d > 6.0:  # ABCDE Criteria: Diameter > 6 mm carries higher malignancy odds
-            shift += min((d - 6.0) * 0.15, 0.8)
-        elif d < 4.0:
-            shift -= 0.25
-
-    # Age
-    a = age if age is not None else raw.get("age_approx")
-    if a is not None:
-        if a >= 60:
-            shift += min((a - 50) * 0.015, 0.4)
-        elif a < 35:
-            shift -= 0.2
-
-    # Site
-    s_val = site if site is not None else raw.get("anatom_site_general")
-    if s_val is not None:
-        s = str(s_val).lower()
-        if "posterior torso" in s or "back" in s or "head" in s:
-            shift += 0.2
-        elif "palms" in s or "lower extremity" in s or "extremity" in s:
-            shift -= 0.1
-
-    # Sex
-    sx = sex if sex is not None else raw.get("sex")
-    if sx is not None and str(sx).lower() == "male" and (a or 0) >= 60:
-        shift += 0.15
-
-    # Signal from key raw ISIC 2024 scanner features (if present)
-    nevi_conf = raw.get("tbp_lv_nevi_confidence")
-    if nevi_conf is not None:
-        if nevi_conf < 1.0:
-            shift += 0.25
-        elif nevi_conf > 10.0:
-            shift -= 0.2
-
-    hue = raw.get("tbp_lv_H")
-    if hue is not None:
-        if hue < 50.0:
-            shift += 0.2
-        elif hue > 58.0:
-            shift -= 0.15
-
-    delta_b = raw.get("tbp_lv_deltaB")
-    if delta_b is not None:
-        if delta_b < 0.0:
-            shift += 0.2
-        elif delta_b > 2.0:
-            shift -= 0.15
-
-    return shift
-
-
 class HybridMLService:
-    """Hybrid Service uniting ISIC 2024 (Classification) and ISIC 2018 (Segmentation & Contour)."""
+    """Hybrid Service uniting trained ISIC 2024 (Swin-T Classification) and ISIC 2018 (U-Net Segmentation)."""
 
     def __init__(self) -> None:
         self.engine = ONNXMedInferenceEngine()
@@ -94,19 +28,11 @@ class HybridMLService:
         norm_224 = np.transpose(t224[0], (1, 2, 0))
         return norm_224, pil_img
 
-    def predict_full(
-        self,
-        image_bytes: bytes,
-        age_approx: int | None = None,
-        sex: str | None = None,
-        anatom_site_general: str | None = None,
-        clin_size_long_diam_mm: float | None = None,
-        raw_metadata: dict[str, Any] | None = None,
-    ) -> tuple[str, float, float, bool, float, str]:
-        """Execute unified multi-task ONNX pipeline with optional tabular metadata fusion:
+    def predict_full(self, image_bytes: bytes) -> tuple[str, float, float, bool, float, str]:
+        """Execute unified multi-task ONNX pipeline using trained project models:
 
-        - ISIC 2024: Classifies lesion as benign or malignant with multimodal confidence score.
-        - ISIC 2018: Segments lesion area and outlines contour on the image.
+        - ISIC 2024 (swin_t_224_lr05_fold0): Classifies lesion as benign or malignant directly from the image.
+        - ISIC 2018 (unet_256_ep40): Segments lesion area and outlines contour on the image.
 
         Returns:
             predicted_class (str): 'benign' or 'malignant'
@@ -119,19 +45,10 @@ class HybridMLService:
         start = time.perf_counter()
         orig_rgb, t224, t256 = self.engine.preprocess_image(image_bytes)
 
-        # Calculate clinical tabular risk adjustment
-        meta_shift = compute_metadata_risk_shift(
-            age=age_approx,
-            sex=sex,
-            site=anatom_site_general,
-            diam_mm=clin_size_long_diam_mm,
-            raw_metadata=raw_metadata,
-        )
+        # 1. ISIC 2024 Image Classification (Swin-T, no heuristic overrides)
+        predicted_class, confidence = self.engine.run_classification(t224)
 
-        # 1. ISIC 2024 Multimodal Classification (Visual + Tabular Metadata Fusion)
-        predicted_class, confidence = self.engine.run_classification(t224, meta_shift=meta_shift)
-
-        # 2. ISIC 2018 Segmentation & Boundary Contour Outlining
+        # 2. ISIC 2018 Segmentation & Boundary Contour Outlining (U-Net)
         lesion_detected, lesion_area_pct, annotated_b64 = self.engine.run_segmentation_and_contour(orig_rgb, t256)
 
         elapsed_ms = round((time.perf_counter() - start) * 1000, 2)

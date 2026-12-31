@@ -23,7 +23,6 @@ class UserCreate(BaseModel):
     username: str = Field(..., min_length=3, max_length=64, description="Unique username")
     email: EmailStr = Field(..., description="Valid email address")
     password: str = Field(..., min_length=6, max_length=128, description="User password")
-    role: str = Field("user", description="User role ('user' or 'admin')")
 
 
 class UserResponse(BaseModel):

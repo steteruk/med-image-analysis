@@ -5,12 +5,13 @@ import pytest
 from fastapi import status
 from fastapi.testclient import TestClient
 from PIL import Image
+from pydantic import ValidationError
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app.auth.security import hash_password
-from app.config import settings
+from app.config import Settings, settings
 from app.db.models import User
 from app.db.session import Base, get_db
 from app.main import app
@@ -78,17 +79,19 @@ def create_test_image_bytes(format_type: str = "JPEG", size: tuple[int, int] = (
 
 
 def test_get_info(client: TestClient) -> None:
-    """Validate GET /info status code and response schema."""
+    """Validate GET /info status code, response schema, and exact trained model names."""
     resp = client.get("/info")
     assert resp.status_code == status.HTTP_200_OK
     data = resp.json()
     assert "title" in data
     assert "description" in data
     assert "version" in data
-    assert "model_name" in data
-    assert "framework" in data
-    assert "pipeline" in data
-    assert "supported_classes" in data
+    assert data["model_name"] == settings.MODEL_NAME
+    assert "swin_t_224_lr05" in data["model_name"]
+    assert "unet_256_ep40" in data["model_name"]
+    assert "ONNX Runtime" in data["framework"]
+    assert "swin_t_224_lr05" in data["pipeline"]
+    assert "unet_256_ep40" in data["pipeline"]
     assert data["supported_classes"] == ["benign", "malignant"]
     assert data["docs_url"] == "/docs"
 
@@ -122,6 +125,10 @@ def test_get_root_web_ui(client: TestClient) -> None:
     assert "meta-json" in resp.text
     assert "meta-file-input" in resp.text
     assert "Загрузить .json" in resp.text
+
+    # No prefilled credentials in public HTML
+    assert 'value="admin12345"' not in resp.text
+    assert 'value="admin"' not in resp.text
 
 
 # ------------------------------------------------------------------------------
@@ -176,10 +183,10 @@ def test_delete_history_non_admin_forbidden_403(client: TestClient) -> None:
             "username": "regular_user",
             "email": "user@example.com",
             "password": "userpassword123",
-            "role": "user",
         },
     )
     assert reg_resp.status_code == status.HTTP_201_CREATED
+    assert reg_resp.json()["role"] == "user"
 
     # 2. Login as regular user
     login_resp = client.post(
@@ -190,6 +197,32 @@ def test_delete_history_non_admin_forbidden_403(client: TestClient) -> None:
     token = login_resp.json()["access_token"]
 
     # 3. Try to DELETE /history with regular user token
+    del_resp = client.delete("/history", headers={"Authorization": f"Bearer {token}"})
+    assert del_resp.status_code == status.HTTP_403_FORBIDDEN
+    assert "requires 'admin' role" in del_resp.json()["detail"]
+
+
+def test_register_privilege_escalation_prevented(client: TestClient) -> None:
+    """Ensure public POST /auth/register always assigns role='user' even if role='admin' is passed."""
+    reg_resp = client.post(
+        "/auth/register",
+        json={
+            "username": "attacker",
+            "email": "attacker@example.com",
+            "password": "strongpassword123",
+            "role": "admin",
+        },
+    )
+    assert reg_resp.status_code == status.HTTP_201_CREATED
+    assert reg_resp.json()["role"] == "user"
+
+    login_resp = client.post(
+        "/auth/token",
+        json={"username": "attacker", "password": "strongpassword123"},
+    )
+    assert login_resp.status_code == status.HTTP_200_OK
+    token = login_resp.json()["access_token"]
+
     del_resp = client.delete("/history", headers={"Authorization": f"Bearer {token}"})
     assert del_resp.status_code == status.HTTP_403_FORBIDDEN
     assert "requires 'admin' role" in del_resp.json()["detail"]
@@ -415,3 +448,112 @@ def test_forward_with_invalid_metadata_json_400(client: TestClient) -> None:
     resp = client.post("/forward", files=files, data=data)
     assert resp.status_code == status.HTTP_400_BAD_REQUEST
     assert "Invalid JSON in metadata parameter" in resp.json()["detail"]
+
+
+def test_forward_with_invalid_metadata_fields_422(client: TestClient) -> None:
+    """Ensure invalid LesionMetadata field values return 422 instead of 500."""
+    import json
+
+    img_bytes = create_test_image_bytes(size=(100, 100))
+    files = {"file": ("patient_lesion.jpg", img_bytes, "image/jpeg")}
+    data = {
+        "metadata": json.dumps(
+            {
+                "age_approx": -5,
+                "clin_size_long_diam_mm": 500.0,
+            }
+        )
+    }
+    resp = client.post("/forward", files=files, data=data)
+    assert resp.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
+    detail = resp.json()["detail"]
+    assert isinstance(detail, list)
+    invalid_fields = {err["loc"][0] for err in detail}
+    assert {"age_approx", "clin_size_long_diam_mm"}.issubset(invalid_fields)
+
+
+def test_forward_with_non_numeric_metadata_fields_422(client: TestClient) -> None:
+    """Ensure wrong types in LesionMetadata return 422 instead of 500."""
+    import json
+
+    img_bytes = create_test_image_bytes(size=(100, 100))
+    files = {"file": ("patient_lesion.jpg", img_bytes, "image/jpeg")}
+    data = {"metadata": json.dumps({"age_approx": "not-an-int"})}
+    resp = client.post("/forward", files=files, data=data)
+    assert resp.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
+
+
+def test_settings_require_secrets(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Ensure Settings rejects missing required secrets instead of falling back to hardcoded defaults."""
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.delenv("JWT_SECRET_KEY", raising=False)
+    monkeypatch.delenv("DEFAULT_ADMIN_PASSWORD", raising=False)
+
+    with pytest.raises(ValidationError) as exc_info:
+        Settings(_env_file=None)  # type: ignore[call-arg]
+
+    missing_fields = {err["loc"][0] for err in exc_info.value.errors()}
+    assert {"DATABASE_URL", "JWT_SECRET_KEY", "DEFAULT_ADMIN_PASSWORD"}.issubset(missing_fields)
+
+
+def test_real_trained_onnx_matches_pytorch_models() -> None:
+    """Ensure exported ONNX sessions match real trained PyTorch models from src/yp_med_image_analysis."""
+    import numpy as np
+    import torch
+
+    from yp_med_image_analysis.export import load_isic2018_segmenter, load_isic2024_classifier
+
+    img_bytes = create_test_image_bytes(size=(256, 256))
+    _, tensor_224, tensor_256 = ml_service.engine.preprocess_image(img_bytes)
+
+    clf_pt = load_isic2024_classifier()
+    with torch.no_grad():
+        pt_logit = float(clf_pt(torch.from_numpy(tensor_224)).item())
+    ort_logit = float(ml_service.engine.clf_session.run(None, {"input": tensor_224})[0][0, 0])
+    assert abs(pt_logit - ort_logit) < 1e-3
+
+    seg_pt = load_isic2018_segmenter()
+    with torch.no_grad():
+        pt_mask = seg_pt(torch.from_numpy(tensor_256)).numpy()
+    ort_mask = ml_service.engine.seg_session.run(None, {"input": tensor_256})[0]
+    assert float(np.max(np.abs(pt_mask - ort_mask))) < 1e-3
+
+
+def test_forward_prediction_has_no_metadata_heuristic_override(client: TestClient) -> None:
+    """Ensure classification score comes strictly from the trained Swin-T image model, not metadata heuristics."""
+    import json
+
+    img_bytes = create_test_image_bytes(size=(128, 128))
+    resp_plain = client.post("/forward", files={"file": ("lesion.jpg", img_bytes, "image/jpeg")})
+    resp_meta = client.post(
+        "/forward",
+        files={"file": ("lesion.jpg", img_bytes, "image/jpeg")},
+        data={
+            "metadata": json.dumps(
+                {
+                    "age_approx": 85,
+                    "sex": "male",
+                    "anatom_site_general": "posterior torso",
+                    "clin_size_long_diam_mm": 18.0,
+                    "tbp_lv_nevi_confidence": 0.1,
+                    "tbp_lv_H": 40.0,
+                    "tbp_lv_deltaB": -3.0,
+                }
+            )
+        },
+    )
+    assert resp_plain.status_code == status.HTTP_200_OK
+    assert resp_meta.status_code == status.HTTP_200_OK
+    assert resp_plain.json()["predicted_class"] == resp_meta.json()["predicted_class"]
+    assert resp_plain.json()["confidence"] == resp_meta.json()["confidence"]
+
+
+def test_export_rejects_missing_checkpoint(tmp_path) -> None:
+    """Ensure ONNX export raises FileNotFoundError instead of silently exporting random weights."""
+    from yp_med_image_analysis.export import export_classifier_to_onnx, export_segmenter_to_onnx
+
+    missing = tmp_path / "does_not_exist.pt"
+    with pytest.raises(FileNotFoundError):
+        export_classifier_to_onnx(ckpt_path=missing, output_path=tmp_path / "clf.onnx")
+    with pytest.raises(FileNotFoundError):
+        export_segmenter_to_onnx(ckpt_path=missing, output_path=tmp_path / "seg.onnx")

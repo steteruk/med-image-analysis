@@ -21,20 +21,24 @@ WORKDIR /app
 # Copy uv binary for rapid dependency resolution
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
 
-# Copy dependencies definition for efficient layer caching
-COPY pyproject.toml uv.lock ./
+# Copy project metadata and library source so yp_med_image_analysis is installed in the image
+COPY pyproject.toml uv.lock README.md ./
+COPY src ./src
 
-# Install dependencies in system environment
-RUN uv pip install --system --no-cache -r pyproject.toml
+# Install CPU-only PyTorch first (avoids ~3.5 GB of unused CUDA wheels in CPU container),
+# then install the project dependencies and yp_med_image_analysis package.
+RUN uv pip install --system --no-cache --index-url https://download.pytorch.org/whl/cpu "torch>=2.2.0" "torchvision>=0.17.0" "numpy<2" && \
+    uv pip install --system --no-cache .
 
-# Copy application source code and migrations
+# Copy application source code, migrations, reproducible export script, and trained baseline weights
 COPY app ./app
 COPY alembic ./alembic
 COPY alembic.ini ./
+COPY scripts/export_onnx.py ./scripts/export_onnx.py
 COPY models ./models
 
-# Ensure models directory exists and ownership belongs to non-root appuser
-RUN mkdir -p models/onnx && chown -R appuser:appuser /app
+# Reproducibly export ONNX graphs from real trained checkpoints during image build
+RUN python scripts/export_onnx.py && chown -R appuser:appuser /app
 
 USER appuser
 

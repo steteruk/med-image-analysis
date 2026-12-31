@@ -1,58 +1,110 @@
 [
   {
-    "id": "ISIC_TEST_001",
+    "id": "ISIC_1894331",
     "filename": "isic_test_01_benign_nevus.jpg",
+    "source": "ISIC 2024 Challenge (ISIC Archive Collection 390)",
+    "attribution": "Memorial Sloan Kettering Cancer Center",
+    "copyright_license": "CC-BY",
     "ground_truth": "benign",
-    "diagnosis": "Benign Melanocytic Nevus (Доброкачественный невус)",
+    "diagnosis": "Nevus (Доброкачественный меланоцитарный невус)",
+    "diagnosis_confirm_type": "histopathology",
+    "resolution": "149x149",
     "metadata": {
       "age_approx": 35,
       "sex": "female",
       "anatom_site_general": "lower extremity",
-      "clin_size_long_diam_mm": 4.2,
-      "tbp_lv_location": "left lower leg"
-    },
-    "description": "Молодая пациентка 35 лет. Небольшое симметричное овальное пигментное образование 4.2 мм на голени. Ровный контур, однородная пигментация."
+      "clin_size_long_diam_mm": 5.29,
+      "tbp_tile_type": "3D: white"
+    }
   },
   {
-    "id": "ISIC_TEST_002",
+    "id": "ISIC_0330452",
     "filename": "isic_test_02_melanoma.jpg",
+    "source": "ISIC 2024 Challenge (ISIC Archive Collection 390)",
+    "attribution": "Memorial Sloan Kettering Cancer Center",
+    "copyright_license": "CC-BY",
     "ground_truth": "malignant",
-    "diagnosis": "Malignant Melanoma (Злокачественная меланома)",
+    "diagnosis": "Melanoma Invasive (Инвазивная меланома (гистология))",
+    "diagnosis_confirm_type": "histopathology",
+    "resolution": "215x215",
     "metadata": {
-      "age_approx": 65,
+      "age_approx": 55,
       "sex": "male",
-      "anatom_site_general": "posterior torso",
-      "clin_size_long_diam_mm": 9.5,
-      "tbp_lv_location": "upper back"
-    },
-    "description": "Пациент 65 лет. Асимметричное темное образование диаметром 9.5 мм на верхней части спины. Неровные зубчатые края, выраженная вариация цвета (от темно-коричневого до черного)."
+      "anatom_site_general": "lower extremity",
+      "clin_size_long_diam_mm": 7.49,
+      "tbp_tile_type": "3D: white"
+    }
   },
   {
-    "id": "ISIC_TEST_003",
-    "filename": "isic_test_03_dysplastic_nevus.jpg",
+    "id": "ISIC_4286685",
+    "filename": "isic_test_03_seborrheic_keratosis.jpg",
+    "source": "ISIC 2024 Challenge (ISIC Archive Collection 390)",
+    "attribution": "Memorial Sloan Kettering Cancer Center",
+    "copyright_license": "CC-BY",
     "ground_truth": "benign",
-    "diagnosis": "Dysplastic Atypical Nevus (Диспластический невус)",
+    "diagnosis": "Seborrheic keratosis (Себорейный кератоз)",
+    "diagnosis_confirm_type": "histopathology",
+    "resolution": "145x145",
     "metadata": {
       "age_approx": 45,
-      "sex": "female",
-      "anatom_site_general": "anterior torso",
-      "clin_size_long_diam_mm": 6.0,
-      "tbp_lv_location": "abdomen"
-    },
-    "description": "Пациентка 45 лет. Умеренно атипичный пограничный невус 6.0 мм на животе. Требует дерматоскопического контроля контура."
+      "sex": "male",
+      "anatom_site_general": "lower extremity",
+      "clin_size_long_diam_mm": 2.74,
+      "tbp_tile_type": "3D: white"
+    }
   },
   {
-    "id": "ISIC_TEST_004",
+    "id": "ISIC_0848536",
     "filename": "isic_test_04_basal_cell_carcinoma.jpg",
+    "source": "ISIC 2024 Challenge (ISIC Archive Collection 390)",
+    "attribution": "Memorial Sloan Kettering Cancer Center",
+    "copyright_license": "CC-BY",
     "ground_truth": "malignant",
-    "diagnosis": "Basal Cell Carcinoma (Базальноклеточная карцинома)",
+    "diagnosis": "Basal cell carcinoma (Базальноклеточная карцинома (гистология))",
+    "diagnosis_confirm_type": "histopathology",
+    "resolution": "145x145",
     "metadata": {
-      "age_approx": 72,
+      "age_approx": 45,
       "sex": "male",
       "anatom_site_general": "head/neck",
-      "clin_size_long_diam_mm": 7.8,
-      "tbp_lv_location": "left cheek"
-    },
-    "description": "Пожилой пациент 72 года. Полупрозрачное узелковое образование 7.8 мм в области щеки с древовидными телеангиэктазиями (сосудистым рисунком)."
+      "clin_size_long_diam_mm": 1.82,
+      "tbp_tile_type": "3D: white"
+    }
+  },
+  {
+    "id": "ISIC_4558229",
+    "filename": "isic_test_05_squamous_cell_carcinoma.jpg",
+    "source": "ISIC 2024 Challenge (ISIC Archive Collection 390)",
+    "attribution": "Memorial Sloan Kettering Cancer Center",
+    "copyright_license": "CC-BY",
+    "ground_truth": "malignant",
+    "diagnosis": "Squamous cell carcinoma in situ (Плоскоклеточная карцинома in situ (гистология))",
+    "diagnosis_confirm_type": "histopathology",
+    "resolution": "161x161",
+    "metadata": {
+      "age_approx": 60,
+      "sex": "male",
+      "anatom_site_general": "upper extremity",
+      "clin_size_long_diam_mm": 1.47,
+      "tbp_tile_type": "3D: white"
+    }
+  },
+  {
+    "id": "ISIC_6372328",
+    "filename": "isic_test_06_dermatofibroma.jpg",
+    "source": "ISIC 2024 Challenge (ISIC Archive Collection 390)",
+    "attribution": "Memorial Sloan Kettering Cancer Center",
+    "copyright_license": "CC-BY",
+    "ground_truth": "benign",
+    "diagnosis": "Dermatofibroma (Дерматофиброма)",
+    "diagnosis_confirm_type": "histopathology",
+    "resolution": "141x141",
+    "metadata": {
+      "age_approx": 40,
+      "sex": "female",
+      "anatom_site_general": "upper extremity",
+      "clin_size_long_diam_mm": 4.38,
+      "tbp_tile_type": "3D: white"
+    }
   }
 ]

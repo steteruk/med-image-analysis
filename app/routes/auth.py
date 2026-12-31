@@ -41,7 +41,7 @@ def register_user(user_in: UserCreate, db: Session = Depends(get_db)) -> UserRes
         username=user_in.username,
         email=user_in.email,
         hashed_password=hash_password(user_in.password),
-        role=user_in.role if user_in.role in ["user", "admin"] else "user",
+        role="user",
         is_active=True,
     )
     db.add(user)
