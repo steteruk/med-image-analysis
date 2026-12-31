@@ -230,12 +230,9 @@ logs/
 # --- сырые данные и тяжёлые артефакты экспериментов ---
 isic-2024-challenge/
 isic-2024-challenge.zip
-<<<<<<< Updated upstream
-models/*
-!models/onnx/
-=======
+# веса экспериментов не коммитим; models/<исследование>/baseline/ и models/onnx/ отслеживаются
 models/isic2024/exp*/
->>>>>>> Stashed changes
+models/isic2018/exp*/
 reports/**/runs/
 reports/isic2024/exp0_*/
 reports/isic2024/exp1_*/
