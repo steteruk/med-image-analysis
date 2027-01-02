@@ -1,0 +1,64 @@
+{
+ "created": "2026-12-31T12:55:29",
+ "experiment": "exp1_seed42",
+ "task": "ISIC 2018 Task 1: сегментация очага (1 логит на пиксель)",
+ "why_this": "лучшая по val Dice конфигурация эксперимента (selection.json: best)",
+ "model": {
+  "file": "segmenter_unet_256_ep40_fp16.pt",
+  "arch": "unet",
+  "run": "unet_256_ep40",
+  "params_m": 31.0,
+  "config": {
+   "size": 256,
+   "epochs": 40,
+   "bs": 8,
+   "lr": 0.0001,
+   "wd": 0.0001,
+   "alpha": 0.5,
+   "patience": 5,
+   "amp": true,
+   "seed": 42
+  },
+  "weights": "fp16 state_dict (best.pt по val Dice); при загрузке привести к fp32: model.load_state_dict(torch.load(f))",
+  "class": "yp_med_image_analysis.isic2018.models.build_model('unet')",
+  "preprocess": "RGB uint8, resize 256×256 cv2.INTER_AREA, (x - mean)/std ImageNet в шкале 0–255 (MEAN/STD из isic2018.dataset)",
+  "postprocess": "маска = sigmoid(логит) > 0.5; при необходимости растянуть обратно до исходного размера снимка",
+  "best_epoch": 30,
+  "val_check": {
+   "val_images": 389,
+   "val_dice_fp32": 0.8704168075807419,
+   "val_dice_fp16": 0.8704563672045478,
+   "val_iou_fp32": 0.7906862836294477,
+   "val_dice_reported": 0.8705,
+   "max_abs_diff_logit": 0.05031108856201172,
+   "mask_pixel_agreement_fp32_fp16": 0.9999229999924687
+  }
+ },
+ "metrics": {
+  "val": {
+   "dice": 0.8705,
+   "iou": 0.7908
+  },
+  "test_from_report": {
+   "dice": {
+    "value": 0.8756,
+    "ci95": [
+     0.8606,
+     0.8888
+    ]
+   },
+   "iou": {
+    "value": 0.802,
+    "ci95": [
+     0.7843,
+     0.818
+    ]
+   }
+  }
+ },
+ "caveats": [
+  "тестовые метрики взяты из готового отчёта (тест открывался один раз при выборе); этот скрипт тест не использует",
+  "сплит снимков случайный, без групп (в Task 1 нет id пациента) — оценки могут быть чуть оптимистичнее, чем по пациентам",
+  "маска предсказывается на 256×256; для исходного разрешения её нужно растянуть"
+ ]
+}

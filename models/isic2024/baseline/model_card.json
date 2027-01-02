@@ -1,0 +1,58 @@
+{
+ "created": "2026-12-31T11:51:32",
+ "experiment": "exp2_seed7",
+ "fold": 0,
+ "why_these": "по заранее записанному правилу (isic2024/select.py) лучшие по средней CV pAUC: картинки и таблица из эксперимента exp2_seed7",
+ "image": {
+  "file": "image_swin_t_224_lr05_fold0_fp16.pt",
+  "arch": "swin_t",
+  "config": {
+   "size": 224,
+   "epochs": 20,
+   "bs": 32,
+   "neg_ratio": 20,
+   "lr_mult": 0.5,
+   "wd": 0.01,
+   "strong_aug": false
+  },
+  "weights": "fp16 state_dict fold-модели (timm); при загрузке привести к fp32",
+  "output": "логит злокачественности (1 выход)",
+  "preprocess": "RGB, resize size×size cv2.INTER_AREA, (x - mean)/std ImageNet (255-шкала)",
+  "cv_mean_pauc_5folds": 0.1511,
+  "val_fold_pauc_this_model": 0.1656,
+  "fp16_check": {
+   "max_abs_diff_logit": 0.0859375,
+   "corr": 0.9999981308485382,
+   "pauc_fp32_subset": 0.166666129032258,
+   "pauc_fp16_subset": 0.16666881720430105
+  }
+ },
+ "tabular": {
+  "file": "tabular_lgbm_tuned_fold0.txt",
+  "features": "rel_extra",
+  "neg_frac": 0.3,
+  "lgbm_params": {
+   "n_estimators": 800,
+   "learning_rate": 0.01655817725020931,
+   "num_leaves": 31,
+   "min_child_samples": 200,
+   "subsample": 0.6978227923332833,
+   "colsample_bytree": 0.3499962103263246,
+   "reg_lambda": 7.474817844765328,
+   "reg_alpha": 0.1
+  },
+  "output": "вероятность злокачественности",
+  "needs": "метаданные 3D-TBP; для rel/rel_extra признаков нужны ВСЕ родинки пациента (статистики внутри пациента)",
+  "cv_mean_pauc_5folds_4seeds": 0.1622,
+  "check": {
+   "max_abs_diff_reload": 0.0,
+   "val_pauc": 0.18055815821175203,
+   "val_roc_auc": 0.9743340918217107
+  }
+ },
+ "caveats": [
+  "каждая модель — одна из 5 fold-моделей (фолд 0), обучена на 4/5 обучающей части; отчётные числа на тесте относятся к ансамблю из 5 fold-моделей (и 4 seed у таблицы)",
+  "высокая оценка этого фолда (0.166) отражает лёгкость фолда, а не особое качество модели: ожидание на новых данных ≈ среднему по CV",
+  "тест (20 % пациентов) моделью не использовался"
+ ]
+}

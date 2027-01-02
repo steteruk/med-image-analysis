@@ -1,0 +1,110 @@
+[
+  {
+    "id": "ISIC_1894331",
+    "filename": "isic_test_01_benign_nevus.jpg",
+    "source": "ISIC 2024 Challenge (ISIC Archive Collection 390)",
+    "attribution": "Memorial Sloan Kettering Cancer Center",
+    "copyright_license": "CC-BY",
+    "ground_truth": "benign",
+    "diagnosis": "Nevus (Доброкачественный меланоцитарный невус)",
+    "diagnosis_confirm_type": "histopathology",
+    "resolution": "149x149",
+    "metadata": {
+      "age_approx": 35,
+      "sex": "female",
+      "anatom_site_general": "lower extremity",
+      "clin_size_long_diam_mm": 5.29,
+      "tbp_tile_type": "3D: white"
+    }
+  },
+  {
+    "id": "ISIC_0330452",
+    "filename": "isic_test_02_melanoma.jpg",
+    "source": "ISIC 2024 Challenge (ISIC Archive Collection 390)",
+    "attribution": "Memorial Sloan Kettering Cancer Center",
+    "copyright_license": "CC-BY",
+    "ground_truth": "malignant",
+    "diagnosis": "Melanoma Invasive (Инвазивная меланома (гистология))",
+    "diagnosis_confirm_type": "histopathology",
+    "resolution": "215x215",
+    "metadata": {
+      "age_approx": 55,
+      "sex": "male",
+      "anatom_site_general": "lower extremity",
+      "clin_size_long_diam_mm": 7.49,
+      "tbp_tile_type": "3D: white"
+    }
+  },
+  {
+    "id": "ISIC_4286685",
+    "filename": "isic_test_03_seborrheic_keratosis.jpg",
+    "source": "ISIC 2024 Challenge (ISIC Archive Collection 390)",
+    "attribution": "Memorial Sloan Kettering Cancer Center",
+    "copyright_license": "CC-BY",
+    "ground_truth": "benign",
+    "diagnosis": "Seborrheic keratosis (Себорейный кератоз)",
+    "diagnosis_confirm_type": "histopathology",
+    "resolution": "145x145",
+    "metadata": {
+      "age_approx": 45,
+      "sex": "male",
+      "anatom_site_general": "lower extremity",
+      "clin_size_long_diam_mm": 2.74,
+      "tbp_tile_type": "3D: white"
+    }
+  },
+  {
+    "id": "ISIC_0848536",
+    "filename": "isic_test_04_basal_cell_carcinoma.jpg",
+    "source": "ISIC 2024 Challenge (ISIC Archive Collection 390)",
+    "attribution": "Memorial Sloan Kettering Cancer Center",
+    "copyright_license": "CC-BY",
+    "ground_truth": "malignant",
+    "diagnosis": "Basal cell carcinoma (Базальноклеточная карцинома (гистология))",
+    "diagnosis_confirm_type": "histopathology",
+    "resolution": "145x145",
+    "metadata": {
+      "age_approx": 45,
+      "sex": "male",
+      "anatom_site_general": "head/neck",
+      "clin_size_long_diam_mm": 1.82,
+      "tbp_tile_type": "3D: white"
+    }
+  },
+  {
+    "id": "ISIC_4558229",
+    "filename": "isic_test_05_squamous_cell_carcinoma.jpg",
+    "source": "ISIC 2024 Challenge (ISIC Archive Collection 390)",
+    "attribution": "Memorial Sloan Kettering Cancer Center",
+    "copyright_license": "CC-BY",
+    "ground_truth": "malignant",
+    "diagnosis": "Squamous cell carcinoma in situ (Плоскоклеточная карцинома in situ (гистология))",
+    "diagnosis_confirm_type": "histopathology",
+    "resolution": "161x161",
+    "metadata": {
+      "age_approx": 60,
+      "sex": "male",
+      "anatom_site_general": "upper extremity",
+      "clin_size_long_diam_mm": 1.47,
+      "tbp_tile_type": "3D: white"
+    }
+  },
+  {
+    "id": "ISIC_6372328",
+    "filename": "isic_test_06_dermatofibroma.jpg",
+    "source": "ISIC 2024 Challenge (ISIC Archive Collection 390)",
+    "attribution": "Memorial Sloan Kettering Cancer Center",
+    "copyright_license": "CC-BY",
+    "ground_truth": "benign",
+    "diagnosis": "Dermatofibroma (Дерматофиброма)",
+    "diagnosis_confirm_type": "histopathology",
+    "resolution": "141x141",
+    "metadata": {
+      "age_approx": 40,
+      "sex": "female",
+      "anatom_site_general": "upper extremity",
+      "clin_size_long_diam_mm": 4.38,
+      "tbp_tile_type": "3D: white"
+    }
+  }
+]

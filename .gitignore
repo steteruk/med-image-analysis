@@ -230,7 +230,12 @@ logs/
 # --- сырые данные и тяжёлые артефакты экспериментов ---
 isic-2024-challenge/
 isic-2024-challenge.zip
-models/
+# веса экспериментов и генерируемые ONNX (>100 МБ) не коммитим;
+# models/<исследование>/baseline/ отслеживаются и воспроизводимо экспортируются в models/onnx/ через scripts/export_onnx.py
+models/isic2024/exp*/
+models/isic2018/exp*/
+models/onnx/*.onnx
+models/onnx/*.onnx.tmp
 reports/**/runs/
 reports/isic2024/exp0_*/
 reports/isic2024/exp1_*/
